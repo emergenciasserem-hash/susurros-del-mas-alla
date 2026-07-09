@@ -1,0 +1,171 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Susurros del Mas Alla - Archivos Paranormales</title>
+    <meta name="description" content="Una coleccion de expedientes paranormales.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="noise-overlay"></div>
+    <header class="site-header">
+        <div class="header-banner">
+            <img src="banner.jpg" alt="Susurros del Mas Alla" class="header-bg-img">
+            <div class="header-overlay"></div>
+            <div class="header-content">
+                <div class="sigil">PLACEHOLDER_SIGIL</div>
+                <h1 class="site-title">Susurros del Mas Alla</h1>
+                <p class="site-subtitle">Archivos de lo Inexplicable</p>
+                <div class="header-stats" id="header-stats">
+                    <span class="stat-item"><span id="total-count">0</span> Expedientes Sellados</span>
+                    <span class="stat-divider">|</span>
+                    <span class="stat-item" id="last-added-label">Ninguno registrado aun</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="site-main">
+        <aside class="sidebar">
+            <div class="panel panel-form">
+                <div class="panel-header">
+                    <span class="panel-icon">ICON_SCROLL</span>
+                    <h2 class="panel-title">Nuevo Expediente</h2>
+                </div>
+                <form id="form-fantasma" novalidate>
+                    <div class="field-group">
+                        <label for="nombre">Nombre de la Entidad / Suceso</label>
+                        <input type="text" id="nombre" required placeholder="Ej: La Llorona, El Muneco Robert..." autocomplete="off">
+                        <span class="field-error" id="err-nombre"></span>
+                    </div>
+                    <div class="field-group">
+                        <label for="tipo">Clasificacion</label>
+                        <div class="select-wrapper">
+                            <select id="tipo" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Historia">Historia</option>
+                                <option value="Leyenda">Leyenda</option>
+                                <option value="Creepypasta">Creepypasta</option>
+                                <option value="Objeto Maldito">Objeto Maldito</option>
+                                <option value="Fantasma">Fantasma</option>
+                                <option value="Demonio">Demonio</option>
+                                <option value="Lugar Maldito">Lugar Maldito</option>
+                            </select>
+                            <span class="select-arrow">v</span>
+                        </div>
+                        <span class="field-error" id="err-tipo"></span>
+                    </div>
+                    <div class="field-group">
+                        <label>Nivel de Peligrosidad</label>
+                        <div class="danger-selector" id="danger-selector">
+                            <button type="button" class="danger-btn" data-level="1">*</button>
+                            <button type="button" class="danger-btn" data-level="2">*</button>
+                            <button type="button" class="danger-btn" data-level="3">*</button>
+                            <button type="button" class="danger-btn" data-level="4">*</button>
+                            <button type="button" class="danger-btn" data-level="5">*</button>
+                        </div>
+                        <input type="hidden" id="nivel" value="0">
+                        <span class="field-error" id="err-nivel"></span>
+                    </div>
+                    <div class="field-group">
+                        <label for="foto">Fotografia del Caso</label>
+                        <div class="file-drop-zone" id="file-drop-zone">
+                            <div class="file-drop-icon">IMG</div>
+                            <p class="file-drop-text">Arrastra una imagen o <span class="file-drop-link">haz clic aqui</span></p>
+                            <input type="file" id="foto" accept="image/*" class="file-input-hidden">
+                            <div class="file-preview" id="file-preview" style="display:none;">
+                                <img id="preview-img" src="" alt="Vista previa">
+                                <button type="button" class="remove-file-btn" id="remove-file-btn">X</button>
+                            </div>
+                        </div>
+                        <span class="field-error" id="err-foto"></span>
+                    </div>
+                    <div class="field-group">
+                        <label for="resumen">Resumen del Caso</label>
+                        <textarea id="resumen" rows="5" required placeholder="Describe los horrores de este caso..." maxlength="600"></textarea>
+                        <span class="char-count" id="char-count">0 / 600</span>
+                        <span class="field-error" id="err-resumen"></span>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        <span class="btn-text">Sellar Expediente</span>
+                        <span class="btn-loader" style="display:none;">Procesando...</span>
+                    </button>
+                </form>
+            </div>
+            <div class="panel panel-filters">
+                <div class="panel-header">
+                    <span class="panel-icon">ICON_SEARCH</span>
+                    <h2 class="panel-title">Buscar Archivos</h2>
+                </div>
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar por nombre..." autocomplete="off">
+                <div class="filter-label">Filtrar por tipo:</div>
+                <div class="filter-chips" id="filter-chips">
+                    <button class="chip active" data-filter="all">Todo</button>
+                    <button class="chip" data-filter="Historia">Historia</button>
+                    <button class="chip" data-filter="Leyenda">Leyenda</button>
+                    <button class="chip" data-filter="Creepypasta">Creepypasta</button>
+                    <button class="chip" data-filter="Objeto Maldito">Obj. Maldito</button>
+                    <button class="chip" data-filter="Fantasma">Fantasma</button>
+                    <button class="chip" data-filter="Demonio">Demonio</button>
+                    <button class="chip" data-filter="Lugar Maldito">Lugar Maldito</button>
+                </div>
+                <div class="filter-label" style="margin-top:16px;">Ordenar por:</div>
+                <div class="select-wrapper">
+                    <select id="sort-select" class="sort-select">
+                        <option value="newest">Mas reciente primero</option>
+                        <option value="oldest">Mas antiguo primero</option>
+                        <option value="danger-desc">Mayor peligrosidad</option>
+                        <option value="danger-asc">Menor peligrosidad</option>
+                        <option value="az">A a Z</option>
+                    </select>
+                    <span class="select-arrow">v</span>
+                </div>
+                <button class="clear-btn" id="clear-all-btn" style="display:none;">Eliminar todos los expedientes</button>
+            </div>
+        </aside>
+        <section class="gallery-section">
+            <div class="gallery-top-bar">
+                <span class="result-count" id="result-count">Cargando...</span>
+                <div class="view-toggle">
+                    <button class="view-btn active" id="view-grid" title="Vista cuadricula">GRID</button>
+                    <button class="view-btn" id="view-list" title="Vista lista">LIST</button>
+                </div>
+            </div>
+            <div id="galeria-archivos" class="galeria grid-view"></div>
+            <div id="empty-state" class="empty-state" style="display:none;">
+                <div class="empty-icon">EYE</div>
+                <p class="empty-title">El archivo esta vacio</p>
+                <p class="empty-sub">Sella tu primer expediente para comenzar la coleccion.</p>
+            </div>
+        </section>
+    </main>
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" style="display:none;">
+        <div class="modal-box">
+            <button class="modal-close" id="modal-close">X</button>
+            <div class="modal-image-wrap">
+                <img id="modal-img" src="" alt="">
+                <div class="modal-img-gradient"></div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-meta">
+                    <span class="etiqueta-tipo" id="modal-tipo"></span>
+                    <div class="modal-danger" id="modal-danger"></div>
+                </div>
+                <h2 class="modal-title" id="modal-title"></h2>
+                <p class="modal-date" id="modal-date"></p>
+                <hr class="modal-divider">
+                <p class="modal-resumen" id="modal-resumen"></p>
+                <div class="modal-actions">
+                    <button class="modal-delete-btn" id="modal-delete-btn">Eliminar Expediente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+    <script src="app.js"></script>
+</body>
+</html>
